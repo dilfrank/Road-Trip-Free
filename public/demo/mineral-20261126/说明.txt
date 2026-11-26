@@ -1,0 +1,12 @@
+自驾自由 2.0 演示素材
+日期：2026-11-26
+
+walkthrough.mp4：41秒，1280×720，24fps，H.264，无声步骤说明版。
+基于真实网页截图剪辑；24—34秒为按真实采集时间重放的依据动画画面（约4fps采集、24fps输出），并非全程连续录屏。
+示例：想和家人在湖边放松；3天；南京。选择苏州方案。
+05-full.jpg：完整页面截图。
+input.png / comparison.png / map.png：入口、圆环对比、地图截图。
+render.py + timeline.json + animation.json：可复现剪辑源文件与采集时间。
+运行：python render.py，需要 Pillow 和 PATH 中的 ffmpeg、ffprobe。
+已检查关键编码帧、41秒时长、H.264兼容格式，并完成全片解码检查。未进行完整实时播放审看。
+保留实际“待查”结果，不代表所有方案均已经核验。

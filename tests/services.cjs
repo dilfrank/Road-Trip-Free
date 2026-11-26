@@ -13,7 +13,25 @@ const observation={value:'希望接触自然',evidence:'期待自然',category:'
 const fake=data=>new Response(JSON.stringify(data),{status:200});
 (async()=>{
 delete process.env.OPENAI_API_KEY;delete process.env.OPENAI_MODEL;delete process.env.AMAP_WEB_KEY;
-assert.equal((await s.executeIntent(t)).mode,'explicit_only');
+assert.equal((await s.executeIntent(t)).mode,'rules');
+const {classifyText,explicitPreferences}=load('lib/autoIntent.ts');
+const natural=classifyText('累了，和家人看海，不想赶路');
+assert.ok(natural.some(o=>o.category==='feeling'&&o.evidence==='累了'));
+assert.ok(natural.some(o=>o.category==='relationship'&&o.evidence==='和家人看海'));
+assert.ok(natural.some(o=>o.category==='concern'&&o.evidence==='不想赶路'));
+assert.deepEqual(explicitPreferences('不想看海，不想挑战'),[]);
+assert.deepEqual(explicitPreferences('想去园林散步'),['文化']);
+assert.deepEqual(classifyText('随便走走'),[]);
+assert.ok(classifyText('不想看海').every(o=>o.value==='不想看海'));
+const {resolveLocation}=load('lib/location.ts');
+await assert.rejects(resolveLocation(181,30));
+await assert.rejects(resolveLocation('118',30));
+process.env.AMAP_WEB_KEY='test-fixture';let locationCalls=0;
+assert.equal(await resolveLocation(118.78,32.06,async url=>{locationCalls++;if(url.includes('coordinate/convert')){assert.ok(url.includes('coordsys=gps'));return fake({status:'1',locations:'118.79,32.07'});}assert.ok(url.includes('118.79%2C32.07'));return fake({status:'1',regeocode:{addressComponent:{city:'南京市',province:'江苏省'}}});}),'南京市');
+assert.equal(locationCalls,2);
+await assert.rejects(resolveLocation(118,32,async()=>fake({status:'0'})));
+await assert.rejects(resolveLocation(118,32,async url=>fake(url.includes('convert')?{status:'1',locations:'118,32'}:{status:'1',regeocode:{addressComponent:{city:[],province:[]}}})));
+delete process.env.AMAP_WEB_KEY;
 const {createAlternatives}=load('lib/alternatives.ts');
 const comparison=await createAlternatives({...t,thought:'在意与顾虑：不想赶路',budget:'3000'});
 const jiangsu=await createAlternatives({...t,origin:'江苏'});assert.deepEqual(jiangsu.alternatives.map(a=>a.id),['nanjing','suzhou','yangzhou']);

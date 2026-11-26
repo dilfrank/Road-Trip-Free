@@ -18,6 +18,7 @@ export async function POST(req:Request){
     let body;try{body=JSON.parse(text);}catch{return NextResponse.json({error:'请求格式无效。'},{status:400});}
     const trip=restoreTrip(body.trip,body.action!=='intent');
     if(!trip||trip.thought.length>2000||trip.needs.length>1000||trip.origin.length>100||trip.end.length>100)return NextResponse.json({error:'请检查出行条件。'},{status:400});
+    if(body.action==='compare'&&Array.from(trip.thought).length>20)return NextResponse.json({error:'想法请控制在 20 字以内。'},{status:400});
     if(body.action==='compare'&&!trip.thought.trim())return NextResponse.json({error:'请填写度假想法。'},{status:400});
     if(body.action==='compare')return NextResponse.json({comparison:await createAlternatives(trip)});
     if(body.action==='intent')return NextResponse.json({intent:await executeIntent(trip)});
