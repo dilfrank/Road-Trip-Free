@@ -1,18 +1,30 @@
 import type { ParsedIntent, CheckedPlan } from '../lib/services';
-import { intentCategories } from '../lib/intentCategories';
-import { previewTopics } from '../lib/topicPreview';
 import { CorpusSearch } from './CorpusSearch';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { validateTrip } from '../lib/planner';
 import type { Intent, Plan, Place, Preference, TripInput } from '../lib/planner';
 export function IntentModule({trip,change,submit,busy=false}:{trip:TripInput;change:(t:TripInput)=>void;intent:Intent|null;confirm:()=>void;submit:()=>void;busy?:boolean}) {
   const composing=useRef(false);
-  const topics=previewTopics(trip.thought).filter(t=>t.evidence.length);
-  return <section className="v2-panel intent-panel" aria-label="度假对话"><form onSubmit={e=>{e.preventDefault();submit();}}>
-    <div className="v2-composer stone-composer"><div className="thought-heading"><label className="v2-thought-label" htmlFor="vacation-thought">你的想法</label><output aria-label="字数">{Array.from(trip.thought).length} / 20</output></div>
-    <div className="stone-shell"><textarea placeholder="想法" id="vacation-thought" aria-label="你的想法" value={trip.thought} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;change({...trip,thought:Array.from(e.currentTarget.value).slice(0,20).join('')});}} onChange={e=>change({...trip,thought:composing.current?e.target.value:Array.from(e.target.value).slice(0,20).join('')})}/>
-    <div className="stone-fields"><label>天数<input aria-label="天数" type="number" min="1" max="30" required value={trip.days||''} onChange={e=>change({...trip,days:Number(e.target.value)})}/></label><label>城市<input aria-label="城市" placeholder="城市" maxLength={100} required value={trip.origin} onChange={e=>change({...trip,origin:e.target.value})}/></label><div className="v2-composer-actions"><button className="v2-primary ripple-submit" aria-label="生成方案" type="submit" disabled={busy||!trip.thought.trim()}><span aria-hidden="true">{busy?'···':'↑'}</span></button></div></div></div>
-    {trip.thought.trim()&&<div className="v2-topic-grid" role="list" aria-label="自动主题归类">{topics.map((topic,i)=><span role="listitem" key={topic.key} className={'v2-topic-tile tarot-topic'+(topic.evidence.length?' is-active':'')} title={topic.evidence.length?topic.evidence.join('；'):'尚未提及'} aria-label={topic.label+(topic.evidence.length?'：原话：'+topic.evidence.join('；'):'：尚未提及')}><span className="tarot-symbol" aria-hidden="true">{['☾','☼','◇','♧','✧','◷','❋'][i]}</span><span>{topic.label}</span></span>)}</div>}
+  const recognition=useRef<any>(null);
+  const swipeStart=useRef<number|null>(null);
+  const [listening,setListening]=useState(false);
+  const [dragProgress,setDragProgress]=useState(0);
+  const [voiceMessage,setVoiceMessage]=useState('');
+  function voice(){
+    const Speech=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
+    if(!Speech){setVoiceMessage('此浏览器暂不支持语音输入，可直接键入想法。');return;}
+    setVoiceMessage('');
+    if(listening){recognition.current?.stop();setListening(false);return;}
+    const rec=new Speech();recognition.current=rec;rec.lang='zh-CN';rec.continuous=false;rec.interimResults=false;
+    rec.onresult=(event:any)=>{const said=event.results?.[0]?.[0]?.transcript||'';if(said)change({...trip,thought:Array.from((trip.thought+said).trim()).slice(0,20).join('')});};
+    rec.onend=()=>setListening(false);rec.onerror=()=>setListening(false);setListening(true);rec.start();
+  }
+  const hasThought=Boolean(trip.thought.trim());
+  return <section className="v2-panel intent-panel" aria-label="度假对话"><form onSubmit={e=>e.preventDefault()}>
+    <div className="v2-composer stone-composer"><div className="thought-heading"><label className="v2-thought-label" htmlFor="vacation-thought">想法</label><output aria-label="字数">{Array.from(trip.thought).length} / 20</output></div>
+    <div className={'stone-shell glass-shell'+(hasThought?' is-ready':'')}><textarea placeholder="想法" id="vacation-thought" aria-label="想法" value={trip.thought} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;change({...trip,thought:Array.from(e.currentTarget.value).slice(0,20).join('')});}} onChange={e=>change({...trip,thought:composing.current?e.target.value:Array.from(e.target.value).slice(0,20).join('')})}/>
+    <button className={'voice-input'+(listening?' is-listening':'')+(hasThought?' is-slide-ready':'')+(dragProgress?' is-dragging':'')} style={hasThought?{transform:`translateX(calc(-50% + ${dragProgress}px))`}:undefined} type="button" aria-label={hasThought?'向右拖动生成方案和地图':listening?'停止语音输入':'语音输入想法'} disabled={busy} onPointerDown={e=>{if(!hasThought)return;swipeStart.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(swipeStart.current!==null)setDragProgress(Math.max(0,Math.min(170,e.clientX-swipeStart.current)));}} onPointerUp={e=>{if(swipeStart.current!==null&&e.clientX-swipeStart.current>96)submit();swipeStart.current=null;setDragProgress(0);}} onPointerCancel={()=>{swipeStart.current=null;setDragProgress(0);}} onClick={e=>{if(hasThought){e.preventDefault();return;}voice();}}><span aria-hidden="true">{busy?'·':hasThought?'→':listening?'◼':<svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>}</span></button>{voiceMessage&&<p className="voice-message" role="status">{voiceMessage}</p>}
+    </div>
     </div>
     </form></section>;
 }

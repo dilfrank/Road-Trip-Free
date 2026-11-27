@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { emptyTrip, validateTrip } from '../lib/planner';
 import type { TripInput } from '../lib/planner';
 import type { Comparison } from '../lib/alternatives';
@@ -9,27 +9,21 @@ function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.ge
 export default function Home(){
  const [trip,setTrip]=useState<TripInput>(emptyTrip);
  const [comparison,setComparison]=useState<Comparison|null>(null);
- const [locationState,setLocationState]=useState<'locating'|'ready'|'fallback'>('locating');
  const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
  const version=useRef(0);const pending=useRef(false);
- useEffect(()=>{
-  let cancelled=false;const controller=new AbortController();
-  setTrip(t=>({...t,date:localDate()}));
-  const fail=()=>{if(!cancelled)setLocationState('fallback');};
-  if(!navigator.geolocation){fail();return;}
-  navigator.geolocation.getCurrentPosition(async position=>{
-   try{const response=await fetch('/api/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({longitude:position.coords.longitude,latitude:position.coords.latitude}),signal:controller.signal});const data=await response.json();if(!response.ok||!data.origin)throw new Error();if(!cancelled){setTrip(t=>t.origin.trim()?t:({...t,origin:data.origin}));setLocationState('ready');}}
-   catch{fail();}
-  },fail,{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
-  return()=>{cancelled=true;controller.abort();};
- },[]);
  function change(next:TripInput){version.current++;setTrip(next);setComparison(null);setNotice('');}
  async function submit(){
   if(pending.current)return;
   if(!trip.thought.trim())return;
   if(Array.from(trip.thought).length>20){setNotice('想法请控制在 20 字以内。');return;}
-  if(!trip.origin.trim()){setNotice(locationState==='locating'?'正在定位，请稍候。':'定位不可用，请补填城市。');return;}
-  const currentTrip={...trip,date:localDate()};setTrip(currentTrip);
+  const words:Record<string,number>={'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+  const dayMatch=trip.thought.match(/(?:玩|去|共|一共)?\s*(\d{1,2}|十|[一二两三四五六七八九十])\s*天/);
+  const parsedDays=dayMatch?(Number(dayMatch[1])||words[dayMatch[1]]||0):0;
+  const cityMatch=trip.thought.match(/(?:从|由)\s*([\u4e00-\u9fff]{2,8}?)(?:市)?\s*(?:出发|启程)/);
+  const parsedOrigin=cityMatch?.[1]||'';
+  if(!parsedOrigin){setNotice('请在想法中说出出发城市，例如“从南京出发”。');return;}
+  if(!parsedDays){setNotice('请在想法中说出旅行天数，例如“玩3天”。');return;}
+  const currentTrip={...trip,origin:parsedOrigin,days:parsedDays,date:localDate()};setTrip(currentTrip);
   const errors=validateTrip(currentTrip);
   if(errors.length){setNotice(errors[0]);return;}
   const v=++version.current;pending.current=true;setBusy(true);setComparison(null);setNotice('');

@@ -9,7 +9,7 @@ export async function createAlternatives(trip:TripInput):Promise<Comparison>{
   const errors=validateTrip(trip);if(errors.length||!trip.thought.trim())throw new Error('请填写想法和完整出行条件。');
   const intent=await executeIntent(trip);
   // Rank with explicitly stated positive experience words; model inferences are not confirmed by submission.
-  const ranked=selectPlaces(trip);
+  const ranked=selectPlaces(trip,'',intent);
   const region=/江苏|南京|苏州|无锡|扬州|常州|镇江|南通|徐州|盐城|淮安|连云港|宿迁|泰州/.test(trip.origin)?'江苏':/四川|成都|绵阳|宜宾|乐山|德阳/.test(trip.origin)?'四川':null;
   const selected=[...ranked].sort((a,b)=>Number(b.region===region)-Number(a.region===region)).slice(0,3);
   const quote=(category:string)=>intent.observations.filter(o=>o.category===category&&o.source==='user_explicit').map(o=>`“${o.evidence}”`).join('；');

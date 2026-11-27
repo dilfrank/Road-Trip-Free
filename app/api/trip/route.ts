@@ -25,5 +25,5 @@ export async function POST(req:Request){
     if(body.action==='places'&&body.confirmed===true)return NextResponse.json({places:selectPlaces(trip)});
     if(body.action==='plan'&&body.confirmed===true&&Array.isArray(body.selected)&&body.selected.length<=5&&body.selected.every((id:unknown)=>typeof id==='string'&&id.length<100))return NextResponse.json({plan:await executePlanner(trip,[...new Set<string>(body.selected)])});
     return NextResponse.json({error:'请确认需求并选择地点。'},{status:400});
-  }catch{return NextResponse.json({error:'服务未能完成请求，请检查模型或地图配置后重试。'},{status:502});}finally{active--;}
+  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:'服务未能完成请求，请检查模型或地图配置后重试。'},{status:502});}finally{active--;}
 }

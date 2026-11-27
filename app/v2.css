@@ -92,3 +92,82 @@ body:has(.lake-app){background:#f2f4f3;color:#293c36}
 .lake-app .tarot-topic.is-active{background:linear-gradient(145deg,#edf1e5,#d3dfcf);border-color:#c3d0bd;color:#415a47;box-shadow:inset 0 0 0 4px #ffffff55,0 6px 18px #54714d10}.lake-app .tarot-topic.is-active .tarot-symbol{color:#66866b}
 .lake-app .ring-destination{fill:#344b40}.lake-app .ring-inline{fill:#596b62}.lake-app .trip-ring-card.is-selected svg{filter:drop-shadow(0 3px 9px #426a4822)}
 .lake-app .evidence-stage p{color:#4e6257}.lake-app .route-scene{margin-top:44px;background:transparent}.evidence-min-controls progress{accent-color:#7c9c8b}
+
+/* V2 voice-first glass composer and slide-to-plan reveal */
+.lake-app{display:grid;grid-template-columns:minmax(360px,1fr) minmax(360px,1fr);gap:0 48px;align-items:start;padding:64px clamp(24px,6vw,96px)}
+.lake-app>.v2-layout{grid-column:1;grid-row:1;padding-top:0;max-width:none;z-index:2}
+.lake-app>.v2-notice{grid-column:1;grid-row:2;z-index:2}
+.lake-app>.v2-comparison{display:contents}
+.lake-app .trip-ring-grid{grid-column:1;grid-row:3;z-index:2;animation:glass-plan-in .8s cubic-bezier(.2,.7,.2,1) both}
+.lake-app .evidence-story{grid-column:1;grid-row:4;z-index:2;animation:glass-plan-in 1s .15s both}
+.lake-app .route-scene{grid-column:2;grid-row:1 / span 4;align-self:start;width:100%;margin:7vh 0 0;animation:glass-map-in 1.15s 1.4s both}
+.lake-app .stone-composer{padding-top:0;max-width:720px;margin:7vh auto 0}
+.lake-app .thought-heading{justify-content:center;margin-bottom:18px}.lake-app .thought-heading output{position:absolute;right:8%;top:12px;font-size:12px;opacity:.58}
+.lake-app .v2-thought-label{font-size:0!important}.lake-app .v2-thought-label:after{content:'说出你的假期';font-size:18px!important;letter-spacing:.12em}
+.lake-app .glass-shell{position:relative;width:min(100%,620px);min-height:330px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;border:1px solid #ffffffbd;border-radius:48% 52% 43% 57% / 46% 40% 60% 54%;background:linear-gradient(135deg,#ffffff8a 0%,#dbf5f34f 24%,#c7dff044 43%,#fff6e253 66%,#d7e8ec65 100%);box-shadow:inset 2px 3px 12px #fff,inset -12px -14px 40px #729e9b22,0 22px 60px #527c741c;backdrop-filter:blur(16px) saturate(1.35);transition:filter .5s,transform .5s}
+.lake-app .glass-shell:before{content:'';position:absolute;inset:5% 8%;border-radius:50%;background:linear-gradient(128deg,#ffffff80 0 9%,transparent 10% 55%,#fff2 56% 58%,transparent 70%);filter:blur(2px);pointer-events:none}
+.lake-app .glass-shell textarea{position:relative;z-index:1;width:78%;min-height:150px;height:150px;padding:36px 24px;background:transparent!important;text-align:center;font-size:25px;color:#314d4b;caret-color:#628c89;overflow:hidden}
+.lake-app .glass-shell textarea::placeholder{font-size:19px;letter-spacing:.04em;color:#607f7a99}
+.lake-app .voice-input{position:relative;z-index:1;width:50px;height:50px;margin:0 0 10px;border:1px solid #ffffffbd;border-radius:50%;color:#426c69;background:linear-gradient(145deg,#ffffffa8,#bbd8d77a);box-shadow:0 4px 16px #456d681e;cursor:pointer}
+.lake-app .voice-input.is-listening{color:white;background:linear-gradient(145deg,#df9c81,#b96f69);box-shadow:0 0 0 10px #d8877530,0 0 28px #d8877580;animation:voice-pulse 1.4s ease-in-out infinite}
+.lake-app .stone-fields{display:flex;justify-content:center;width:100%;margin:0;background:none;border:0}
+.lake-app .stone-fields .v2-composer-actions{padding:0}
+.lake-app .stone-fields .ripple-submit{width:auto!important;min-width:138px;min-height:46px;height:46px;padding:0 24px;border:1px solid #ffffffbd;border-radius:28px;background:linear-gradient(120deg,#ffffffc9,#bdd8d3a8,#f4d9c2a8);color:#385a55;letter-spacing:.12em;font-size:15px;box-shadow:0 8px 24px #547a7020;touch-action:pan-y}
+.lake-app .stone-fields .ripple-submit:before,.lake-app .stone-fields .ripple-submit:after{display:none}
+.lake-app .stone-fields .ripple-submit:hover:not(:disabled){transform:translateX(5px);background:linear-gradient(120deg,#fff,#c8e3da,#f2d6bd)}
+.lake-app .stone-fields .ripple-submit:not(:disabled){animation:swipe-cta-in .72s cubic-bezier(.16,.8,.3,1) both}
+.lake-app .stone-fields .slide-submit{position:relative;width:224px!important;min-width:224px;height:54px;padding:0 12px 0 52px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;user-select:none;overflow:hidden}
+.lake-app .stone-fields .slide-submit:active{cursor:grabbing}
+.lake-app .slide-label{font-size:14px;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+.lake-app .slide-knob{position:absolute;left:5px;top:5px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff,#bfd9d2);color:#426c62;box-shadow:0 3px 10px #476b5e32;font-size:22px;transition:transform .08s linear;pointer-events:none}
+.lake-app .v2-topic-grid{margin:24px auto 0;max-width:540px;animation:glass-plan-in .7s ease both}
+.lake-app .v2-comparison .trip-ring-grid{margin-top:20px}
+.lake-app .thought-heading{display:none}
+@keyframes glass-plan-in{from{opacity:0;transform:translateY(28px) scale(.97);filter:blur(6px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes glass-map-in{from{opacity:0;transform:translateX(40px) scale(.98);filter:blur(5px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@keyframes swipe-cta-in{from{opacity:0;transform:translateX(28px) scale(.94);filter:blur(3px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@keyframes voice-pulse{50%{box-shadow:0 0 0 17px #d8877510,0 0 34px #d8877580}}
+@media(max-width:760px){.lake-app{display:flex;flex-direction:column;padding:34px 18px 64px;gap:10px}.lake-app>.v2-layout{width:100%;padding-top:0}.lake-app .stone-composer{margin:3vh auto 0}.lake-app .glass-shell{min-height:290px}.lake-app .trip-ring-grid{order:3;width:100%}.lake-app .evidence-story{order:4;width:100%}.lake-app .route-scene{order:5;width:100%;margin:12px 0 0}.lake-app .v2-notice{order:2}.lake-app .trip-ring-grid{grid-template-columns:repeat(3,220px)}}
+@media(prefers-reduced-motion:reduce){.lake-app .trip-ring-grid,.lake-app .evidence-story,.lake-app .route-scene{animation:none}.lake-app .voice-input.is-listening{animation:none}}
+
+/* One glass control: voice before input, draggable reveal after input. */
+.lake-app .glass-shell.is-ready:after{content:'';position:absolute;z-index:1;left:calc(50% - 26px);bottom:52px;width:220px;height:2px;border-radius:4px;background:linear-gradient(90deg,#72988b75,#72988b16);pointer-events:none}
+.lake-app .glass-shell textarea{padding-bottom:92px}
+.lake-app .voice-input{position:absolute;z-index:3;left:50%;bottom:30px;margin:0;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:0;color:#426c69;background:transparent;box-shadow:none;cursor:pointer;transition:color .25s,opacity .25s;touch-action:pan-y}
+.lake-app .voice-input:hover{color:#8c725c;opacity:.78}
+.lake-app .voice-input>span{display:grid;place-items:center;pointer-events:none}
+.lake-app .voice-input svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lake-app .voice-input.is-slide-ready{width:42px;height:38px;margin:0;border:0;border-radius:18px;background:linear-gradient(145deg,#ffffffad,#b9d6cd99);color:#365e52;box-shadow:0 3px 12px #476b5e18;cursor:grab;touch-action:none;transition:none;user-select:none}
+.lake-app .voice-input.is-slide-ready:active{cursor:grabbing}
+.lake-app .voice-input.is-slide-ready span{font-size:22px;pointer-events:none}
+.lake-app .voice-input.is-listening{color:#ad7060;background:transparent;box-shadow:none;animation:voice-active 1.2s ease-in-out infinite}
+@keyframes voice-active{50%{opacity:.48;scale:.9}}
+.lake-app .v2-comparison .trip-ring-grid{grid-column:1;grid-row:3}
+.lake-app .v2-comparison .route-scene{grid-column:2;grid-row:3;align-self:start;width:100%;margin:20px 0 0;animation:glass-map-in 1.15s .65s both}
+.lake-app .v2-comparison .evidence-story{grid-column:1 / 3;grid-row:4;margin-top:30px;animation:glass-plan-in .9s 1.5s both}
+@media(max-width:760px){.lake-app .v2-comparison .trip-ring-grid{order:3}.lake-app .v2-comparison .route-scene{order:4;width:100%;margin:12px 0 0}.lake-app .v2-comparison .evidence-story{order:5;width:100%;margin-top:20px}}
+
+/* Water and polished agate direction, built from original CSS rather than the supplied watermarked photo. */
+body:has(.lake-app){background:#eaf5f4;color:#173c43}
+.lake-app{--vacation-ink:#173c43;--vacation-border:#b6d6d5;color:#173c43}
+.lake-app .lake-ripples{background:radial-gradient(ellipse 64% 42% at 51% 43%,#66d5d232 0%,#54bfc31c 34%,transparent 72%),radial-gradient(ellipse 38% 28% at 18% 15%,#a2d88a3d,transparent 78%),radial-gradient(ellipse 42% 32% at 89% 78%,#51aeba2b,transparent 76%),linear-gradient(155deg,#eff8ee 0%,#dceff0 47%,#c7e4e5 100%)}
+.lake-app .lake-ripples i{top:43%;width:min(78vw,980px);height:min(78vw,980px);border:1px solid #258e9a33;box-shadow:0 2px 8px #ffffffa6,inset 0 2px 10px #ffffff70;animation:water-ring 15s ease-out infinite}
+.lake-app .lake-ripples i:nth-child(2){animation-delay:-3s}.lake-app .lake-ripples i:nth-child(3){animation-delay:-6s}.lake-app .lake-ripples i:nth-child(4){animation-delay:-9s}.lake-app .lake-ripples i:nth-child(5){animation-delay:-12s}
+.lake-app .lake-stone{background:radial-gradient(ellipse at 28% 25%,#d5f4d5,#56a99b 46%,#1d6570 76%,#164954);box-shadow:inset 1px 1px 3px #fff,0 7px 16px #15586345}
+@keyframes water-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}18%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+.lake-app .glass-shell{border:1px solid #ffffffc9;border-radius:48% 52% 45% 55% / 47% 43% 57% 53%;background:radial-gradient(ellipse at 28% 20%,#ffffffdc 0%,#effff2bd 18%,#bce7d6a8 42%,#73babe77 72%,#32788955 100%);box-shadow:inset 2px 3px 12px #fff,inset -14px -17px 35px #155e6740,0 28px 76px #22707b2a;backdrop-filter:blur(18px) saturate(1.25)}
+.lake-app .glass-shell:before{inset:7% 12%;background:linear-gradient(133deg,#ffffffad 0 8%,#ffffff38 9% 13%,transparent 14% 49%,#ffffff18 50% 52%,transparent 65%);filter:blur(3px)}
+.lake-app .glass-shell textarea{color:#153f45;caret-color:#168b90;text-shadow:0 1px 0 #ffffff70}
+.lake-app .glass-shell textarea::placeholder{color:#28696f9c}
+.lake-app .glass-shell.is-ready:after{background:linear-gradient(90deg,#187d83a6,#187d8320);box-shadow:0 0 10px #56bdbd5c}
+.lake-app .voice-input{color:#176b70}
+.lake-app .voice-input.is-listening{color:#b85d40}
+.lake-app .voice-input.is-slide-ready{background:linear-gradient(145deg,#ffffffed,#b8e6d9);color:#13545a;box-shadow:0 4px 14px #176a713b,inset 0 1px 3px #fff}
+.lake-app .trip-ring-card svg{filter:drop-shadow(0 5px 14px #256d7620)}
+.lake-app .trip-ring-card.is-selected svg{filter:drop-shadow(0 8px 18px #16777a4d)}
+.lake-app .ring-destination{fill:#14545a}.lake-app .ring-inline{fill:#286b70}
+.lake-app .route-scene{border-radius:26px;background:linear-gradient(145deg,#f4ffffa3,#d9f0ed68);box-shadow:0 18px 48px #1d707415,inset 0 1px #fff;backdrop-filter:blur(10px)}
+.lake-app .evidence-story{border:1px solid #ffffffa8;border-radius:28px;background:linear-gradient(145deg,#f2ffff82,#d8eeeb76);box-shadow:0 12px 36px #27778214;backdrop-filter:blur(12px)}
+.lake-app .evidence-stage p{color:#24545a}.lake-app .evidence-min-controls progress{accent-color:#258c8c}
+@media(max-width:760px){.lake-app .lake-ripples i{width:88vw;height:88vw}.lake-app .glass-shell{min-height:290px}}
+@media(prefers-reduced-motion:reduce){.lake-app .lake-ripples i{animation:none;opacity:.25;transform:translate(-50%,-50%) scale(.8)}.lake-app .lake-ripples i:nth-child(2){transform:translate(-50%,-50%) scale(1)}.lake-app .lake-ripples i:nth-child(3){transform:translate(-50%,-50%) scale(1.2)}.lake-app .lake-ripples i:nth-child(4){transform:translate(-50%,-50%) scale(1.4)}.lake-app .lake-ripples i:nth-child(5){transform:translate(-50%,-50%) scale(1.6)}}
